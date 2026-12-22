@@ -4,7 +4,7 @@ from rayserver.core.commands import Command, Param, Section, ServiceManifest
 
 
 def manifest() -> ServiceManifest:
-    return ServiceManifest(
+    return _with_icons(ServiceManifest(
         service="jobhunter",
         title="JobHunter",
         icon="🎯",
@@ -219,4 +219,29 @@ def manifest() -> ServiceManifest:
                 ],
             ),
         ],
-    )
+    ))
+
+
+# The console's line icons (RayServer ADR-057 part 15). The icons hunter names
+# that are not built in ship in fin's assets/icons (the app hunter runs in).
+# Set after construction so hunter still loads on a RayServer without the field.
+SERVICE_ICON = "hunter"
+COMMAND_ICONS = {
+    "run-now": "play", "top-10": "podium", "status": "info",
+    "list-companies": "office", "add-company": "office", "remove-company": "office",
+    "scrape-company": "scan",
+    "list-criteria": "filter", "add-criteria": "filter", "remove-criteria": "filter",
+    "test-criteria": "filter", "add-criteria-value": "filter", "remove-criteria-value": "filter",
+    "score-jobs": "podium", "deep-match": "target", "analyze-job": "scan", "goal": "target",
+    "list-new-jobs": "list", "list-stale-jobs": "list", "list-ai-approved": "list",
+    "ai-stats": "chart", "history": "history", "last-run": "history", "run-detail": "doc",
+    "load-cv": "upload", "list-schedules": "calendar", "add-schedule": "calendar",
+    "remove-schedule": "calendar",
+}
+
+
+def _with_icons(manifest: ServiceManifest) -> ServiceManifest:
+    manifest.line_icon = SERVICE_ICON
+    for cmd in manifest.commands:
+        cmd.line_icon = COMMAND_ICONS.get(cmd.name, "")
+    return manifest
