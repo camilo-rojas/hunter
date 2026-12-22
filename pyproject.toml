@@ -27,3 +27,7 @@ rayserver = { git = "https://github.com/camilo-rojas/rayserver.git", tag = "v0.3
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+# the console line icons the manifests carry (RayServer ADR-057 part 15)
+[tool.setuptools.package-data]
+hunter = ["icons/*.svg"]

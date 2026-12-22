@@ -1,5 +1,7 @@
 """Command manifest of the jobhunter service."""
 
+from pathlib import Path
+
 from rayserver.core.commands import Command, Param, Section, ServiceManifest
 
 
@@ -222,9 +224,12 @@ def manifest() -> ServiceManifest:
     ))
 
 
-# The console's line icons (RayServer ADR-057 part 15). The icons hunter names
-# that are not built in ship in fin's assets/icons (the app hunter runs in).
-# Set after construction so hunter still loads on a RayServer without the field.
+# The console's line icons (RayServer ADR-057 part 15). hunter carries the
+# drawings of the ones that aren't built in (icons/ beside this module), so its
+# icons go wherever hunter runs. Set after construction so hunter still loads on
+# a RayServer without the fields.
+ICON_DIR = Path(__file__).with_name("icons")
+OWN_ICONS = {f.stem: f.read_text(encoding="utf-8").strip() for f in sorted(ICON_DIR.glob("*.svg"))}
 SERVICE_ICON = "hunter"
 COMMAND_ICONS = {
     "run-now": "play", "top-10": "podium", "status": "info",
@@ -244,4 +249,6 @@ def _with_icons(manifest: ServiceManifest) -> ServiceManifest:
     manifest.line_icon = SERVICE_ICON
     for cmd in manifest.commands:
         cmd.line_icon = COMMAND_ICONS.get(cmd.name, "")
+    used = [manifest.line_icon] + [c.line_icon for c in manifest.commands]
+    manifest.icons = {n: OWN_ICONS[n] for n in dict.fromkeys(used) if n in OWN_ICONS}
     return manifest
